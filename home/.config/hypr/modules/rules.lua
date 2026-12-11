@@ -84,7 +84,7 @@ hl.window_rule({
 
 hl.window_rule({
   name = "xdman-float",
-  match = { class = "^(?i).*(xdman).*" },
+  match = { class = "^(?i).*(xdm-app).*" },
   float = true,
 })
 
