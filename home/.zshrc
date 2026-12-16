@@ -127,8 +127,8 @@ eval "$(pay-respects zsh)"
 # atuin (history UI) — MUST stay last
 zsh_cache_eval atuin atuin init zsh
 
-# ntfy
-eval "$(ntfy shell-integration)"
+# ntfy — only notify for commands longer than 60 seconds
+eval "$(ntfy shell-integration -L 60)"
 
 # ==============================================================
 # 6. ALIASES
