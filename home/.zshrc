@@ -245,3 +245,6 @@ function yt() {
 
     noglob yt-dlp -o "$output" "${extra_args[@]}"
 }
+
+# laravel
+. "$HOME/.config/laravel-cli/env.sh"

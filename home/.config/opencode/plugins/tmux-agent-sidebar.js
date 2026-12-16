@@ -104,17 +104,17 @@ export default {
         switch (event.type) {
           case "session.created":
             hook("session-start", { cwd, session_id, source: "startup" });
-            return;
+            break;
 
           case "session.execution.started":
             // Secondary "running" signal; the prompt hook carries the text.
             hook("user-prompt-submit", { cwd, session_id, prompt: "" });
-            return;
+            break;
 
           case "session.execution.succeeded":
           case "session.execution.interrupted":
             hook("stop", { cwd, session_id, last_message: "" });
-            return;
+            break;
 
           case "session.execution.failed":
             hook("stop-failure", {
@@ -122,7 +122,7 @@ export default {
               session_id,
               error: errorMessage(props.error) || "session.execution.failed",
             });
-            return;
+            break;
 
           // Legacy V2 event names, kept for older daemons.
           case "session.status": {
@@ -138,12 +138,12 @@ export default {
                 error: errorMessage(props.error) || "session.status=error",
               });
             }
-            return;
+            break;
           }
 
           case "session.idle":
             hook("stop", { cwd, session_id, last_message: "" });
-            return;
+            break;
 
           case "session.error":
             hook("stop-failure", {
@@ -151,11 +151,11 @@ export default {
               session_id,
               error: errorMessage(props.error) || "session.error",
             });
-            return;
+            break;
 
           case "permission.asked":
             hook("notification", { cwd, session_id, wait_reason: "permission" });
-            return;
+            break;
         }
       }
     })().catch(() => {});
