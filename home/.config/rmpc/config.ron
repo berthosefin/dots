@@ -76,7 +76,7 @@
                 command: ["/home/thos/.config/rmpc/scripts/rb.py", "--rofi"],
                 description: Some("Search a radio station with rofi and add it to the queue"),
             ),
-            "!c":         ExternalCommand(
+            "!f":         ExternalCommand(
                 command: ["/home/thos/.config/rmpc/scripts/path-copy.sh"],
                 description: Some("Copy absolute path(s) of selected/current song to clipboard"),
             ),

@@ -173,7 +173,7 @@ alias mrv='rmpc volume'
 
 # rmpc scripts (terminal, hors rmpc, sans rofi)
 alias rb="$HOME/.config/rmpc/scripts/rb.py"
-alias delsong="$HOME/.config/rmpc/scripts/delete-song.sh"
+alias ds="$HOME/.config/rmpc/scripts/delete-song.sh"
 alias ytc="$HOME/.config/rmpc/scripts/yt-copy.sh"
 alias fpc="$HOME/.config/rmpc/scripts/path-copy.sh"
 
