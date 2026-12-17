@@ -80,6 +80,10 @@
                 command: ["/home/thos/.config/rmpc/scripts/path-copy.sh"],
                 description: Some("Copy absolute path(s) of selected/current song to clipboard"),
             ),
+            "Y":          ExternalCommand(
+                command: ["/home/thos/.config/rmpc/scripts/yt-search-bind.sh"],
+                description: Some("Open : prefilled with searchyt --interactive"),
+            ),
         },
         navigation: {
             "<C-c>":      Close,
