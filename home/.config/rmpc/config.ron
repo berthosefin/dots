@@ -64,6 +64,18 @@
             "<C-u>":      Update,
             "<C-U>":      Rescan,
             "R":          AddRandom,
+            "!d":         ExternalCommand(
+                command: ["/home/thos/.config/rmpc/scripts/delete-song.sh"],
+                description: Some("Remove song from queue and move its file to trash"),
+            ),
+            "!y":         ExternalCommand(
+                command: ["/home/thos/.config/rmpc/scripts/yt-copy.sh"],
+                description: Some("Copy YouTube link(s) of selected/current song to clipboard"),
+            ),
+            "!r":         ExternalCommand(
+                command: ["/home/thos/.config/rmpc/scripts/rb.py", "--rofi"],
+                description: Some("Search a radio station with rofi and add it to the queue"),
+            ),
         },
         navigation: {
             "<C-c>":      Close,
