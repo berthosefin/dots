@@ -1,6 +1,7 @@
 # ==============================================================
 # 1. ENVIRONMENT
 # ==============================================================
+# EDITOR
 export EDITOR="nvim"
 
 # PATH
@@ -25,9 +26,6 @@ setopt INC_APPEND_HISTORY      # write each command immediately, not on shell ex
 # ==============================================================
 # 3. KEYBINDINGS
 # ==============================================================
-
-# Emacs mode
-# bindkey -e
 
 # Vi mode
 bindkey -v
@@ -153,6 +151,7 @@ alias glog='git log --oneline --graph --decorate'
 alias gst='git status'
 alias gaa='git add .'
 alias gcm='git commit -m'
+alias gco='git checkout'
 alias gp='git push'
 alias gl='git pull'
 alias gb='git branch'
@@ -163,11 +162,11 @@ alias czk="czkawka-cli"
 
 # rmpc
 alias yts='rmpc searchyt --interactive'
+alias mpi='rmpc song | jq'
 alias mpt='rmpc togglepause'
 alias mps='rmpc stop'
 alias mpn='rmpc next'
 alias mpp='rmpc prev'
-alias mpi='rmpc song | jq'
 alias mrv='rmpc volume'
 
 # rmpc scripts (terminal, hors rmpc, sans rofi)
