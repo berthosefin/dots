@@ -81,7 +81,9 @@ plug "zsh-users/zsh-syntax-highlighting"   # must stay the LAST plugin loaded
 # ==============================================================
 # Shell init scripts, key bindings and completions for external tools.
 # Add a new tool as its own block below.
-# IMPORTANT: atuin must stay the LAST block (overrides Ctrl+R and the up arrow).
+# IMPORTANT: atuin must come after the other keybinding integrations
+# (it overrides Ctrl+R and the up arrow). ntfy below only registers
+# precmd/preexec hooks, so it can safely load after atuin.
 
 # Cache eval — run a command and cache its output to avoid re-running on each shell open
 zsh_cache_eval() {
@@ -110,12 +112,6 @@ zsh_cache_eval fzf fzf --zsh
 # zoxide (smart cd)
 zsh_cache_eval zoxide zoxide init zsh
 
-# uv (Python tool manager)
-# zsh_cache_eval uv uv generate-shell-completion zsh
-
-# uvx (uv runner)
-# zsh_cache_eval uvx uvx --generate-shell-completion zsh
-
 # bun (JS runtime + completions)
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
@@ -124,7 +120,7 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 # pay-respects
 eval "$(pay-respects zsh)"
 
-# atuin (history UI) — MUST stay last
+# atuin (history UI) — after the other keybinding blocks
 zsh_cache_eval atuin atuin init zsh
 
 # ntfy — only notify for commands longer than 60 seconds
@@ -242,4 +238,4 @@ function yt() {
 }
 
 # laravel
-. "$HOME/.config/laravel-cli/env.sh"
+[[ -f "$HOME/.config/laravel-cli/env.sh" ]] && . "$HOME/.config/laravel-cli/env.sh"
