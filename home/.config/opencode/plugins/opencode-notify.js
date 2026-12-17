@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
 
 // opencode-notify: desktop notifications for OpenCode turn lifecycle.
@@ -43,6 +44,37 @@ const truncate = (text, max = 240) => {
   return trimmed.length <= max ? trimmed : `${trimmed.slice(0, max)}…`;
 };
 
+// One plugin instance runs per location inside the same server process,
+// and neither the tool hook nor session.idle can be reliably filtered by
+// location. Cross-instance dedup therefore goes through a shared stamp
+// file: claim-or-skip is synchronous, so the second instance's handler
+// (a later tick in the same process) always sees the first one's stamp.
+const STAMP_FILE = "/tmp/opencode/opencode-notify-stamps.json";
+
+const claimStamp = (key, windowMs) => {
+  try {
+    mkdirSync("/tmp/opencode", { recursive: true });
+    let stamps = {};
+    try {
+      stamps = JSON.parse(readFileSync(STAMP_FILE, "utf8"));
+    } catch {}
+    const now = Date.now();
+    if (now - (stamps[key] ?? 0) < windowMs) {
+      return false;
+    }
+    stamps[key] = now;
+    for (const k of Object.keys(stamps)) {
+      if (now - stamps[k] > 120_000) {
+        delete stamps[k];
+      }
+    }
+    writeFileSync(STAMP_FILE, JSON.stringify(stamps));
+    return true;
+  } catch {
+    return true;
+  }
+};
+
 const STOP_DEDUP_MS = 5_000;
 const PERMISSION_COOLDOWN_MS = 120_000;
 
@@ -62,6 +94,9 @@ export default {
       if (now - (lastStopAt.get(session_id) ?? 0) < STOP_DEDUP_MS) {
         return;
       }
+      if (!claimStamp(`${session_id}:stop`, 10_000)) {
+        return;
+      }
       lastStopAt.set(session_id, now);
       notify(title, "Task completed");
     };
@@ -69,6 +104,9 @@ export default {
     const notifyWaiting = (session_id) => {
       const now = Date.now();
       if (now - (lastPermissionAt.get(session_id) ?? 0) < PERMISSION_COOLDOWN_MS) {
+        return;
+      }
+      if (!claimStamp(`${session_id}:wait`, PERMISSION_COOLDOWN_MS)) {
         return;
       }
       lastPermissionAt.set(session_id, now);
@@ -81,9 +119,10 @@ export default {
         const props = event.data ?? event.properties ?? {};
         const session_id = pickFirstString(props, ["sessionID", "sessionId", "session_id"]);
 
-        // One plugin instance runs per location, but subscribe() delivers
-        // the server-wide stream to every instance. Skip events belonging
-        // to another location so each turn notifies exactly once.
+        // Skip events belonging to another location when the envelope
+        // carries one. session.idle is intentionally not used as a stop
+        // signal: it arrives without a usable location through the SDK,
+        // which let the fondro instance notify for dots turns.
         const eventDirectory =
           typeof event.location?.directory === "string" ? event.location.directory : "";
         if (cwd && eventDirectory && eventDirectory !== cwd) {
@@ -93,12 +132,14 @@ export default {
         switch (event.type) {
           case "session.execution.succeeded":
           case "session.execution.interrupted":
-          case "session.idle":
             notifyStop(session_id);
             break;
 
           case "session.execution.failed": {
             lastStopAt.set(session_id, Date.now());
+            if (!claimStamp(`${session_id}:failed`, 10_000)) {
+              break;
+            }
             const error = errorMessage(props.error) || "session.execution.failed";
             notify(title, `Task failed: ${truncate(error)}`);
             break;
@@ -107,6 +148,9 @@ export default {
           case "permission.asked": {
             const now = Date.now();
             if (now - (lastPermissionAt.get(session_id) ?? 0) < PERMISSION_COOLDOWN_MS) {
+              break;
+            }
+            if (!claimStamp(`${session_id}:permission`, PERMISSION_COOLDOWN_MS)) {
               break;
             }
             lastPermissionAt.set(session_id, now);
