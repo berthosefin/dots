@@ -154,8 +154,21 @@ export default {
             break;
 
           case "permission.asked":
-            hook("notification", { cwd, session_id, wait_reason: "permission" });
+            hook("notification", { cwd, session_id, wait_reason: "permission_prompt" });
             break;
+
+          // The `question` tool opens a form, not a permission request, so
+          // `permission.asked` never fires for it. Notify anyway, otherwise
+          // the agent silently waits for an answer the user cannot see.
+          case "form.created": {
+            const form = props.form ?? {};
+            hook("notification", {
+              cwd,
+              session_id: pickFirstString(form, ["sessionID", "sessionId", "session_id"]),
+              wait_reason: "elicitation_dialog",
+            });
+            break;
+          }
         }
       }
     })().catch(() => {});
