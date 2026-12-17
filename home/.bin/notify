@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+#
+# notify — send a desktop notification (dunst / notify-send).
+#
+# Usage:
+#   notify <message> [title]
+#   notify -u <urgency> <message> [title]
+#
+# Options:
+#   -u, --urgency <level>   critical | normal | low (default: normal)
+#   -t, --timeout <ms>      display duration in milliseconds (default: 10000)
+#
+# Example:
+#   notify "OpenCode attend ta réponse"
+#   notify -u critical "Déploiement terminé" "CI"
+
+set -euo pipefail
+
+urgency="normal"
+timeout="10000"
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -u | --urgency)
+      urgency="${2:?--urgency requires a value}"
+      shift 2
+      ;;
+    -t | --timeout)
+      timeout="${2:?--timeout requires a value}"
+      shift 2
+      ;;
+    -h | --help)
+      sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    --)
+      shift
+      break
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+message="${1:?usage: notify [-u urgency] [-t timeout] <message> [title]}"
+title="${2:-OpenCode}"
+
+if ! command -v notify-send >/dev/null 2>&1; then
+  echo "notify: notify-send not found" >&2
+  exit 1
+fi
+
+exec notify-send --app-name="$title" --urgency="$urgency" --expire-time="$timeout" "$title" "$message"
