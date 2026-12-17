@@ -6,7 +6,9 @@
 #   ExternalCommand  # from rmpc, uses $SELECTED_SONGS / $CURRENT_SONG
 #
 # Cache layout: <music_dir>/rmpc/cache/youtube/<youtube-id>.<ext>
-# so the URL is simply https://youtu.be/<youtube-id>
+# so the URL is simply https://youtu.be/<youtube-id>. Songs outside that
+# cache have no derivable link and are skipped instead of inventing one
+# from their filename.
 
 set -u
 
@@ -21,19 +23,46 @@ fi
 urls=$(
     printf '%s\n' "$files" | while IFS= read -r file; do
         [ -n "$file" ] || continue
-        name=${file##*/}
-        printf 'https://youtu.be/%s\n' "${name%.*}"
+        case "$file" in
+            *"rmpc/cache/youtube/"*)
+                name=${file##*/}
+                printf 'https://youtu.be/%s\n' "${name%.*}"
+                ;;
+        esac
     done
 )
+skipped=$(printf '%s\n' "$files" | grep -cv 'rmpc/cache/youtube/' || true)
+case "$skipped" in
+    '' | *[!0-9]*) skipped=0 ;;
+esac
 
-[ -n "$urls" ] || exit 0
+report() {
+    if [ -n "${PID:-}" ] && command -v rmpc >/dev/null 2>&1; then
+        rmpc remote --pid "$PID" status "$1" --timeout 8000 >/dev/null 2>&1 && return 0
+    fi
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send "Presse-papiers" "$1" >/dev/null 2>&1 || true
+    fi
+}
 
+if [ -z "$urls" ]; then
+    report "Aucun lien YouTube copié : pas un téléchargement YouTube de rmpc"
+    exit 0
+fi
+
+copied=false
 if [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wl-copy >/dev/null 2>&1; then
-    printf '%s' "$urls" | wl-copy
-elif command -v xclip >/dev/null 2>&1; then
-    printf '%s' "$urls" | xclip -selection clipboard
-else
-    echo "yt-copy: neither wl-copy (Wayland) nor xclip found" >&2
+    if printf '%s' "$urls" | wl-copy; then
+        copied=true
+    fi
+fi
+if [ "$copied" = false ] && command -v xclip >/dev/null 2>&1; then
+    if printf '%s' "$urls" | xclip -selection clipboard; then
+        copied=true
+    fi
+fi
+if [ "$copied" = false ]; then
+    echo "yt-copy: failed to copy to clipboard (no working wl-copy/xclip)" >&2
     exit 1
 fi
 
@@ -44,9 +73,8 @@ if [ "$count" -eq 1 ]; then
 else
     message="$count liens YouTube copiés"
 fi
-
-if [ -n "${PID:-}" ] && command -v rmpc >/dev/null 2>&1; then
-    rmpc remote --pid "$PID" status "$message" --timeout 8000 >/dev/null 2>&1 && exit 0
+if [ "$skipped" -gt 0 ]; then
+    message="$message ($skipped hors cache YouTube ignoré(s))"
 fi
 
-command -v notify-send >/dev/null 2>&1 && notify-send "Presse-papiers" "$message"
+report "$message"
