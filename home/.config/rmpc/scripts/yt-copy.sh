@@ -36,13 +36,12 @@ case "$skipped" in
     '' | *[!0-9]*) skipped=0 ;;
 esac
 
+# rmpc status bar inside rmpc, plain stdout in a terminal (no dunst).
 report() {
     if [ -n "${PID:-}" ] && command -v rmpc >/dev/null 2>&1; then
         rmpc remote --pid "$PID" status "$1" --timeout 8000 >/dev/null 2>&1 && return 0
     fi
-    if command -v notify-send >/dev/null 2>&1; then
-        notify-send "Presse-papiers" "$1" >/dev/null 2>&1 || true
-    fi
+    printf '%s\n' "$1"
 }
 
 if [ -z "$urls" ]; then

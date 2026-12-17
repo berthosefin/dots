@@ -53,31 +53,17 @@ for rel in "${songs[@]}"; do
     labels+=("$label")
 done
 
+# Feedback goes where the user is looking: rmpc status bar inside rmpc,
+# plain stdout in a terminal (no desktop notification). No confirmation
+# prompt anywhere: the operation is reversible via the trash.
 report() {
     local msg="$1"
     if [ "$in_rmpc" = true ]; then
         rmpc remote --pid "$PID" status "$msg" --timeout 8000 >/dev/null 2>&1 || true
-    elif command -v notify-send >/dev/null 2>&1; then
-        notify-send "rmpc" "$msg" >/dev/null 2>&1 || true
+    else
+        printf '%s\n' "$msg"
     fi
 }
-
-# Terminal safety net: confirm before destroying anything. rmpc (!d) stays instant.
-if [ "$dry_run" = false ] && [ "$in_rmpc" = false ] && [ -t 0 ]; then
-    printf 'Remove from queue and trash:\n'
-    for i in "${!songs[@]}"; do
-        printf '  %s\n' "${labels[$i]}"
-        printf '    %s\n' "${songs[$i]}"
-    done
-    read -r -p "Continue? [y/N] " reply
-    case "$reply" in
-        [yY] | [yY][eE][sS]) ;;
-        *)
-            echo "Aborted."
-            exit 0
-            ;;
-    esac
-fi
 
 if [ "$dry_run" = false ]; then
     if [ "$in_rmpc" = true ] && [ -n "${SELECTED_SONGS:-}" ]; then
