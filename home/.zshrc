@@ -155,6 +155,8 @@ alias scu='systemctl --user'
 # Git
 alias glog='git log --oneline --graph --decorate'
 alias gst='git status'
+alias gaa='git add .'
+alias gcm='git commit -m'
 alias gp='git push'
 alias gl='git pull'
 alias gb='git branch'
@@ -162,15 +164,6 @@ alias lg='lazygit'
 
 # czkawka
 alias czk="czkawka-cli"
-
-# Trashy
-alias tp='trashy put'
-alias tl='trashy list'
-alias tR='trashy restore'
-alias te='trashy empty'
-
-# WorkTUImer
-alias wt='work-tuimer'
 
 # rmpc
 alias yts='rmpc searchyt --interactive'
@@ -182,15 +175,17 @@ alias mpz='rmpc togglerepeat'
 alias mpx='rmpc togglerandom'
 alias mrv='rmpc volume'
 
+# rmpc scripts (terminal, hors rmpc, sans rofi)
+alias rb="$HOME/.config/rmpc/scripts/rb.py"
+alias delsong="$HOME/.config/rmpc/scripts/delete-song.sh"
+alias ytc="$HOME/.config/rmpc/scripts/yt-copy.sh"
+
 # Cloud — Drive = snapshot
 # One-way copy
 alias gdrive-backup='rclone copy ~/Documents/ThoSync gdrive:/ThoSync --progress'
 
 # Vault Obsidian (FIT sync)
 alias obrain-fix='git -C ~/Documents/Brainsthos fetch origin && git -C ~/Documents/Brainsthos reset --hard origin/main'
-
-# paru
-alias p='paru'
 
 # ==============================================================
 # 7. USEFUL FUNCTIONS
