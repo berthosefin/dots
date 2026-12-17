@@ -37,6 +37,22 @@ fi
 
 mapfile -t songs <<< "$files"
 
+# Display labels: song title when available, filename otherwise.
+declare -a labels=()
+for rel in "${songs[@]}"; do
+    label=""
+    if [ -n "$rel" ]; then
+        info=$(rmpc song --path "$rel" 2>/dev/null || true)
+        case "$info" in
+            '{'*)
+                label=$(printf '%s' "$info" | jq -r '.metadata.title // empty' 2>/dev/null | head -n 1 | tr '\n\r' '  ' | sed 's/[[:space:]]*$//' || true)
+                ;;
+        esac
+        [ -n "$label" ] || label=$(basename "$rel")
+    fi
+    labels+=("$label")
+done
+
 report() {
     local msg="$1"
     if [ "$in_rmpc" = true ]; then
@@ -49,7 +65,10 @@ report() {
 # Terminal safety net: confirm before destroying anything. rmpc (!d) stays instant.
 if [ "$dry_run" = false ] && [ "$in_rmpc" = false ] && [ -t 0 ]; then
     printf 'Remove from queue and trash:\n'
-    printf '  %s\n' "${songs[@]}"
+    for i in "${!songs[@]}"; do
+        printf '  %s\n' "${labels[$i]}"
+        printf '    %s\n' "${songs[$i]}"
+    done
     read -r -p "Continue? [y/N] " reply
     case "$reply" in
         [yY] | [yY][eE][sS]) ;;
@@ -93,7 +112,14 @@ for rel in "${songs[@]}"; do
         continue
     fi
     if [ "$dry_run" = true ]; then
-        printf 'Would trash: %s\n' "$file"
+        label=$(basename "$rel")
+        for i in "${!songs[@]}"; do
+            if [ "${songs[$i]}" = "$rel" ]; then
+                label="${labels[$i]}"
+                break
+            fi
+        done
+        printf 'Would trash: %s\n    %s\n' "$label" "$file"
         trashed=$((trashed + 1))
         continue
     fi
@@ -123,7 +149,7 @@ if [ "$trashed" -gt 0 ]; then
 fi
 
 if [ "$trashed" -eq 1 ] && [ "$failed" -eq 0 ] && [ "$missing" -eq 0 ]; then
-    msg="Removed from queue and trashed: $(basename "${songs[0]}")"
+    msg="Removed from queue and trashed: ${labels[0]}"
 elif [ "$trashed" -gt 0 ] && [ "$failed" -eq 0 ] && [ "$missing" -eq 0 ]; then
     msg="$trashed songs removed from queue and trashed"
 else

@@ -175,6 +175,7 @@ alias mrv='rmpc volume'
 alias rb="$HOME/.config/rmpc/scripts/rb.py"
 alias delsong="$HOME/.config/rmpc/scripts/delete-song.sh"
 alias ytc="$HOME/.config/rmpc/scripts/yt-copy.sh"
+alias fpc="$HOME/.config/rmpc/scripts/path-copy.sh"
 
 # Cloud — Drive = snapshot
 # One-way copy
