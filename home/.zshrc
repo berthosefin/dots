@@ -167,8 +167,7 @@ alias mpt='rmpc togglepause'
 alias mps='rmpc stop'
 alias mpn='rmpc next'
 alias mpp='rmpc prev'
-alias mpz='rmpc togglerepeat'
-alias mpx='rmpc togglerandom'
+alias mpi='rmpc song | jq'
 alias mrv='rmpc volume'
 
 # rmpc scripts (terminal, hors rmpc, sans rofi)

@@ -3,25 +3,6 @@ set -euo pipefail
 
 MPD_ROOT="${RMPC_MUSIC_DIR:-$HOME/Musique}"
 
-dry_run=false
-for arg in "$@"; do
-    case "$arg" in
-        --dry-run)
-            dry_run=true
-            ;;
-        -h | --help)
-            echo "Usage: delete-song.sh [--dry-run]"
-            echo "From a terminal: remove the currently playing song from the queue and trash its file."
-            echo "From rmpc (!d): same for the selected song(s). --dry-run only prints the plan."
-            exit 0
-            ;;
-        *)
-            echo "delete-song: unknown argument: $arg" >&2
-            exit 2
-            ;;
-    esac
-done
-
 # rmpc injects PID (and SELECTED_SONGS / CURRENT_SONG) into ExternalCommands.
 in_rmpc=false
 [ -n "${PID:-}" ] && in_rmpc=true
@@ -65,17 +46,15 @@ report() {
     fi
 }
 
-if [ "$dry_run" = false ]; then
-    if [ "$in_rmpc" = true ] && [ -n "${SELECTED_SONGS:-}" ]; then
-        # Remove the selected/hovered song(s) from the queue via rmpc's "d" keybind.
-        rmpc remote --pid "$PID" keybind d >/dev/null 2>&1 || true
-    else
-        # Remove the currently playing song from MPD's queue.
-        # mpc positions are 1-based, so use mpc's own %position% value.
-        pos=$(mpc current -f '%position%' 2>/dev/null || true)
-        if [ -n "$pos" ]; then
-            mpc del "$pos" >/dev/null 2>&1 || true
-        fi
+if [ "$in_rmpc" = true ] && [ -n "${SELECTED_SONGS:-}" ]; then
+    # Remove the selected/hovered song(s) from the queue via rmpc's "d" keybind.
+    rmpc remote --pid "$PID" keybind d >/dev/null 2>&1 || true
+else
+    # Remove the currently playing song from MPD's queue.
+    # mpc positions are 1-based, so use mpc's own %position% value.
+    pos=$(mpc current -f '%position%' 2>/dev/null || true)
+    if [ -n "$pos" ]; then
+        mpc del "$pos" >/dev/null 2>&1 || true
     fi
 fi
 
@@ -97,18 +76,6 @@ for rel in "${songs[@]}"; do
         missing=$((missing + 1))
         continue
     fi
-    if [ "$dry_run" = true ]; then
-        label=$(basename "$rel")
-        for i in "${!songs[@]}"; do
-            if [ "${songs[$i]}" = "$rel" ]; then
-                label="${labels[$i]}"
-                break
-            fi
-        done
-        printf 'Would trash: %s\n    %s\n' "$label" "$file"
-        trashed=$((trashed + 1))
-        continue
-    fi
     if gio trash "$file"; then
         trashed=$((trashed + 1))
         dir=$(dirname "$rel")
@@ -121,11 +88,6 @@ for rel in "${songs[@]}"; do
         failed=$((failed + 1))
     fi
 done
-
-if [ "$dry_run" = true ]; then
-    printf 'Dry run: would trash %s file(s), %s missing, %s invalid\n' "$trashed" "$missing" "$failed"
-    exit 0
-fi
 
 # Targeted MPD updates only for the affected paths, not a full rescan.
 if [ "$trashed" -gt 0 ]; then
