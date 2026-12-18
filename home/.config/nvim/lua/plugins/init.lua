@@ -12,18 +12,11 @@ vim.pack.add({
   -- File explorer
   { src = gh('echasnovski/mini.files'), version = 'main' },
 
-  -- Completion
-  { src = gh('saghen/blink.cmp'), version = 'main' },
-  { src = gh('saghen/blink.lib'), version = 'main' },
-
   -- Matugen theme (no base16 dependency)
   { src = gh('daedlock/matugen.nvim'), version = 'main' },
 
   -- Formatting
   { src = gh('stevearc/conform.nvim'), version = 'master' },
-
-  -- Linting
-  { src = gh('mfussenegger/nvim-lint'), version = 'master' },
 
   -- Lazygit
   { src = gh('kdheepak/lazygit.nvim'), version = 'main' },
@@ -87,12 +80,4 @@ require('conform').setup({
 
 vim.keymap.set('n', '<leader>gf', function() require('conform').format({ async = true }) end, { desc = 'Format' })
 
--- Nvim-lint
-require('lint').linters_by_ft = {
-  javascript = { 'eslint' },
-  typescript = { 'eslint' },
-}
-
-vim.api.nvim_create_autocmd({ 'BufWritePost' }, {
-  callback = function() require('lint').try_lint() end,
-})
+-- Linting is handled by the ESLint LSP server (no nvim-lint).

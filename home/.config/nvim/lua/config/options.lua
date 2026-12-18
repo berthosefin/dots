@@ -30,7 +30,6 @@ o.undodir = undodir
 o.swapfile = false
 o.scrolloff = 8
 o.updatetime = 250
-o.timeoutlen = 1000
 o.ttimeoutlen = 10
 o.clipboard = 'unnamedplus'
 o.completeopt = 'menuone,noselect'

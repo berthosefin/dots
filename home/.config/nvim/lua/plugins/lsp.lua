@@ -43,14 +43,15 @@ vim.lsp.config('rust_analyzer', {
   root_markers = { 'Cargo.toml', 'Cargo.lock', '.git' },
 })
 
--- Enable all servers
-vim.lsp.enable('lua_ls')
-vim.lsp.enable('ts_ls')
-vim.lsp.enable('jsonls')
-vim.lsp.enable('tailwindcss')
-vim.lsp.enable('prismals')
-vim.lsp.enable('eslint')
-vim.lsp.enable('rust_analyzer')
+-- Enable servers whose binary is available
+local servers = { 'lua_ls', 'ts_ls', 'jsonls', 'tailwindcss', 'prismals', 'eslint', 'rust_analyzer' }
+for _, name in ipairs(servers) do
+  local cfg = vim.lsp.config[name]
+  local cmd = cfg and cfg.cmd
+  if cmd and vim.fn.executable(cmd[1]) == 1 then
+    vim.lsp.enable(name)
+  end
+end
 
 -- LSP keymaps (set on LspAttach)
 vim.api.nvim_create_autocmd('LspAttach', {
