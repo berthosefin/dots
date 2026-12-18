@@ -20,9 +20,6 @@ vim.pack.add({
 
   -- Lazygit
   { src = gh('kdheepak/lazygit.nvim'), version = 'main' },
-
-  -- Rust
-  { src = gh('rust-lang/rust.vim'), version = 'master' },
 })
 
 -- Load plugin configurations

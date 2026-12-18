@@ -5,11 +5,6 @@
       "src": "https://github.com/stevearc/conform.nvim",
       "version": "'master'"
     },
-    "difftool.nvim": {
-      "rev": "e7e973d667d1595188f034ecca97d4d3d16cbdb1",
-      "src": "https://github.com/deathbeam/difftool.nvim",
-      "version": "'main'"
-    },
     "lazygit.nvim": {
       "rev": "a04ad0dbc725134edbee3a5eea29290976695357",
       "src": "https://github.com/kdheepak/lazygit.nvim",
@@ -35,20 +30,10 @@
       "src": "https://github.com/nvim-lua/plenary.nvim",
       "version": "'master'"
     },
-    "rust.vim": {
-      "rev": "889b9a7515db477f4cb6808bef1769e53493c578",
-      "src": "https://github.com/rust-lang/rust.vim",
-      "version": "'master'"
-    },
     "telescope.nvim": {
       "rev": "a0bbec21143c7bc5f8bb02e0005fa0b982edc026",
       "src": "https://github.com/nvim-telescope/telescope.nvim",
       "version": "'0.1.x'"
-    },
-    "undotree": {
-      "rev": "6fa6b57cda8459e1e4b2ca34df702f55242f4e4d",
-      "src": "https://github.com/mbbill/undotree",
-      "version": "'master'"
     }
   }
 }
